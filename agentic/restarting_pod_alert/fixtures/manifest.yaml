@@ -14,8 +14,6 @@ spec:
       labels:
         app: report-generator
     spec:
-      nodeSelector:
-        kubernetes.io/arch: ARCHITECTURE_PLACEHOLDER
       terminationGracePeriodSeconds: 10
       securityContext:
         seccompProfile:
