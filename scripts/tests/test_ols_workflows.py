@@ -49,6 +49,7 @@ def workspace(tmp_path):
         "eval-report.sh", "report_progress.py",
         "capture-config-crs.py",
         "capture-chat-logs.py",
+        "cleanup-managedclusterviews.sh",
     ):
         shutil.copy(ROOT / "scripts" / name, scripts / name)
     executable(scripts / "preflight.sh", "#!/bin/bash\nexit 0\n")

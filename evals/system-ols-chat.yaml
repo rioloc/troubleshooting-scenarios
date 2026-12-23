@@ -42,7 +42,7 @@ agents:
   enabled: true
   default:
     agent:
-      - openai-gpt-6-luna
+      # - openai-gpt-6-luna
       # - openai-gpt-5-6-terra
       # - openai-gpt-6-1-sol
       # - google-gemini-3-5-flash-lite
@@ -53,10 +53,31 @@ agents:
       # - anthropic-sonnet-5
       # - anthropic-sonnet-5-5
       # - anthropic-opus-5-5
-    repeat: 1
+      - ols-multicluster
+    repeat: 3
     parallel: true
     agent_config:
       timeout: 900
+      # The port-forward exposes the OLS self-signed certificate on
+      # localhost:8443; the client verifies TLS by default since the
+      # lightspeed-evaluation TLS change.
+      ssl_verify: false
+
+  # Dedicated agent for multicluster evals: same backend model as
+  # openai-gpt-6-1-sol, but approves streaming tool requests
+  # (ManagedClusterView and friends) so investigation can run unattended.
+  # Bound to the multicluster conversations via their `agent:` field.
+  ols-multicluster:
+    description: "openai|gpt-6.1-sol with streaming tool auto-approval (multicluster)"
+    type: http_api
+    api_base: https://localhost:8443
+    endpoint_type: streaming
+    provider: myOpenai
+    model: gpt-6.1-sol
+    auto_approve: true
+    extra_request_params:
+      mode: troubleshooting
+      media_type: application/json
 
   # OPENAI
   openai-gpt-5-4:

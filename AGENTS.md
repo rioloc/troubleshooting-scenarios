@@ -219,6 +219,8 @@ Agent-agnostic skills use the `.agents/skills/<skill-name>/SKILL.md` structure. 
 | Skill | Purpose |
 |-------|---------|
 | `review-scenario` | Audit a scenario for naming leaks, revealing comments, unrealistic faults |
+| `review-report` | Summarize an eval session report and why evaluations failed |
+| `compare-reports` | Side-by-side comparison of two eval sessions with a canonical delta table |
 
 ## Tech Stack
 

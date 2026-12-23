@@ -264,6 +264,10 @@ run_scenario() {
     fi
   elif [ "$SETUP_MODE" = "skip" ]; then
     echo "==> Cleanup skipped: $scenario (SETUP_MODE=skip)"
+    # Scenario cleanup is skipped, but the evaluation's multicluster tools
+    # may have left ManagedClusterViews on the hub; remove those here.
+    bash "$SCRIPT_DIR/cleanup-managedclusterviews.sh" \
+      || echo "WARNING: ManagedClusterView cleanup failed (non-fatal)" >&2
   fi
   return "$scenario_status"
 }

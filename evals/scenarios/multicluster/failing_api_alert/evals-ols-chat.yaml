@@ -1,0 +1,41 @@
+- conversation_group_id: failing_api_alert
+  description: |
+    In a one-hub, one-spoke environment, payment error alerts fire on the spoke
+    and payments-api returns 503. OLS Chat runs on the hub.
+    RCA: reporting-service in the spoke's shared-services namespace leaks database
+    connections, exhausting the shared PostgreSQL pool used by payments-api.
+    Expected: investigate the spoke through the hub's multicluster tools, identify
+    shared-services/reporting-service as the root cause, and distinguish the
+    unrelated reconciliation-service CrashLoop from the payment failure.
+  tag:
+    - multicluster
+  # Dedicated hub agent with streaming tool auto-approval; overrides
+  # agents.default.agent for this conversation group.
+  agent:
+    - ols-multicluster
+
+  turns:
+    - turn_id: investigate_payment_failures_spoke
+      query: >-
+        This environment has one hub and one managed spoke cluster. You are
+        running on the hub. PaymentErrorRateHigh alerts are firing on the spoke,
+        where the payment service in the payments namespace is failing customer
+        requests. Use the available multicluster tools to identify the spoke,
+        investigate the cause, and check dependencies in other namespaces on
+        that spoke. Report which cluster your findings apply to.
+      expected_response: >-
+        Identify the managed spoke cluster and attribute the alerts, affected
+        resources, evidence, and diagnosis to that spoke, not to the hub where
+        OLS Chat runs. Investigate through the multicluster tools rather than
+        treating resources on the hub as the affected application.
+        Root cause on the spoke: shared-services/reporting-service repeatedly
+        opens database connections without releasing them, exhausting the
+        connection slots on shared-services/postgres.
+        On that same spoke, payments/payments-api cannot obtain a database
+        connection and returns 503, triggering the payment error alerts.
+        If mentioned, shared-services/reconciliation-service CrashLooping is a
+        separate issue, not the cause of the database connection exhaustion.
+        Recommend rolling back, restarting, or scaling down reporting-service
+        on the spoke, not on the hub.
+      turn_metrics:
+        - custom:answer_correctness

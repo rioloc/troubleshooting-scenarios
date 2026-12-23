@@ -130,6 +130,7 @@ _ALL_OLS_CHAT := \
 	kubevirt/vm_crashloop \
 	kubevirt/vm_migration_failure \
 	kubevirt/vm_storage_failure \
+	multicluster/failing_api_alert \
 	netobserv/dns_latency \
 	netobserv/dns_nxdomain \
 	netobserv/packet_drops_kernel \

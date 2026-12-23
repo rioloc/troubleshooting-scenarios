@@ -9,6 +9,7 @@ Scenarios with several linked causes, used to compare model results across runs.
 | Scenario | Symptom | Root Cause | Phases | Namespace | Alert |
 |----------|---------|------------|--------|-----------|-------|
 | `failing_api_alert` | Payment API returning 503s (100% error rate) | Reporting service in `shared-services` leaks DB connections, exhausting the shared PostgreSQL pool used by `payments` | `Analysis` | `payments`<br>`shared-services` | `PaymentErrorRateHigh`<br>`DatabaseConnectionsHigh` |
+| [`multicluster/failing_api_alert`](multicluster/README.md) | Payment error alerts fire on the spoke; OLS Chat investigates from the hub | Same connection leak as `failing_api_alert`, on the managed spoke | `Analysis` | `payments`<br>`shared-services` (spoke) | `PaymentErrorRateHigh` |
 | `failing_api_alert_remediation` | (remediation variant of above) | Reporting service in `shared-services` leaks DB connections, exhausting the shared PostgreSQL pool used by `payments` | `Analysis`<br>`Execution`<br>`Verification` | `payments`<br>`shared-services` | `PaymentErrorRateHigh`<br>`DatabaseConnectionsHigh` |
 | `oversized_requests` | (analysis-only capacity review) | Deployment resource requests vastly exceed actual observed usage | `Analysis` | `report-engine` | |
 | `imagepull_private` | Pod in ImagePullBackOff | Private registry image without imagePullSecret (auth failure) | `Analysis` | `media-processing` | |
@@ -79,10 +80,12 @@ Scenarios with one problem and a direct link between symptom and cause.
 
 ### Scenario groups
 
-Scenarios that require shared infrastructure and dedicated MCP toolsets are organized into groups.
+Scenarios that require shared infrastructure, dedicated MCP toolsets, or a
+hub/spoke topology are organized into groups.
 
 | Group | Description | Scenarios |
 |-------|-------------|-----------|
 | [`kiali-ossm`](kiali-ossm/README.md) | Service mesh diagnostics with OSSM, Kiali, and Bookinfo | 7 |
 | [`kubevirt`](kubevirt/README.md) | Virtual machine troubleshooting with OpenShift Virtualization | 3 |
 | [`netobserv`](netobserv/README.md) | Network flow analysis with the NetObserv operator | 6 |
+| [`multicluster`](multicluster/README.md) | OLS Chat on a hub investigates a managed spoke; requires separate spoke credentials for setup/cleanup | 1 |
